@@ -41,12 +41,11 @@ def connect(publisher: Publisher) -> FakeClient:
 
 def test_info_is_published_retained_immediately_before_online(publisher: Publisher) -> None:
     client = connect(publisher)
-    # Literal wire topics: the dashboard's uplink icon reads renewvan/router/health
-    # (bare online/offline) until it moves to the driver registry, so it must not change.
+    # Literal wire topics (hub ADR 0039): the dashboard reads them by name.
     assert client.published == [
-        ("renewvan/router/info", INFO, True),
-        ("renewvan/router/main/driver", '"router"', True),
-        ("renewvan/router/health", "online", True),
+        ("renewvan/driver/router/info", INFO, True),
+        ("renewvan/entity/router/main/driver", '"router"', True),
+        ("renewvan/driver/router/health", "online", True),
     ]
 
 
@@ -56,7 +55,7 @@ def test_info_is_published_again_on_every_reconnect(publisher: Publisher) -> Non
     connect(publisher)
     assert client.published == [
         (INFO_TOPIC, INFO, True),
-        ("renewvan/router/main/driver", '"router"', True),
+        ("renewvan/entity/router/main/driver", '"router"', True),
         (HEALTH_TOPIC, "online", True),
     ]
 
@@ -80,4 +79,4 @@ def test_router_driver_topic_follows_the_configured_router_id(monkeypatch) -> No
     monkeypatch.setattr(publisher_module.mqtt, "Client", FakeClient)
     other = Publisher(MqttConfig("localhost", 1883, None, None), info=INFO, router_id="van2")
     client = connect(other)
-    assert ("renewvan/router/van2/driver", '"router"', True) in client.published
+    assert ("renewvan/entity/router/van2/driver", '"router"', True) in client.published

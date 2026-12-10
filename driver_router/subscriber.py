@@ -1,8 +1,8 @@
 """Subscription of the RUT's raw Data to Server topic on the hub bus and
 republish of the mapped, retained properties over the same driver's Publisher.
 
-Thin I/O adapter around paho-mqtt; not unit-tested (see mapping.py for the
-tested seam).
+Thin adapter over the Publisher; tests/test_subscriber.py covers the topics,
+tests/test_mapping.py the mapping.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 
 def raw_topic(router_id: str) -> str:
-    return f"renewvan/router/{router_id}/raw"
+    return f"renewvan/driver/router/raw/{router_id}"
 
 
 class Subscriber:
