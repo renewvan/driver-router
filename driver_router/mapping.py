@@ -1,4 +1,4 @@
-"""Pure mapping: Teltonika RUT-360 Data to Server JSON -> `renewvan/router/<id>/*`
+"""Pure mapping: Teltonika RUT-360 Data to Server JSON -> `renewvan/entity/router/<id>/*`
 publishes. No network, no MQTT client — this is the seam the tests exercise
 against the live-captured payload (`tests/fixtures/raw-capture.json`).
 
@@ -42,7 +42,7 @@ _NETWORK_TYPES: dict[str, str] = {
 
 
 def router_topic(router_id: str, prop: str) -> str:
-    return f"renewvan/router/{router_id}/{prop}"
+    return f"renewvan/entity/router/{router_id}/{prop}"
 
 
 def network_type(conntype: object) -> str:

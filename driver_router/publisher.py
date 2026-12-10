@@ -17,9 +17,9 @@ from driver_router.mapping import router_topic
 
 logger = logging.getLogger(__name__)
 
-HEALTH_TOPIC = "renewvan/router/health"
-INFO_TOPIC = "renewvan/router/info"
-# This Driver's key: equals its `renewvan/<key>/info` segment and the `driver` value
+HEALTH_TOPIC = "renewvan/driver/router/health"
+INFO_TOPIC = "renewvan/driver/router/info"
+# This Driver's key: equals its `renewvan/driver/<key>/info` segment and the `driver` value
 # every router instance it publishes names (hub schema/router.schema.json).
 DRIVER_KEY = "router"
 

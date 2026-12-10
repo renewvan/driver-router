@@ -2,7 +2,7 @@
 
 Teltonika RUT-360 Data to Server MQTT → renewvan-bus router remap. Bridges
 the router's own connectivity feed (RutOS *Data to Server*, server type MQTT)
-onto the shared `renewvan/router/<id>/*` schema — no new sensing, just a
+onto the shared `renewvan/entity/router/<id>/*` schema — no new sensing, just a
 payload remap, same shape as `driver-battery` but for one broker instead of
 two.
 
@@ -10,25 +10,37 @@ two.
 
 The hub bus carries both directions on a single connection:
 
-- **Subscribe** `renewvan/router/<id>/raw` (QoS 1) — the topic the RUT's
+- **Subscribe** `renewvan/driver/router/raw/<id>` (QoS 1) — the topic the RUT's
   Data to Server collection publishes one JSON document to every 60 s
-  (`{input:{…}}` keyed by input name).
-- **Publish** (retained, JSON-encoded scalars) `renewvan/router/<id>/<property>`
+  (`{input:{…}}` keyed by input name). See [Router setup](#router-setup).
+- **Publish** (retained, JSON-encoded scalars) `renewvan/entity/router/<id>/<property>`
   per the [router schema](https://renewvan.dev/schema/router.schema.json),
-  plus driver liveness on `renewvan/router/health` (`online`/`offline` via MQTT
-  LWT) — deliberately 3 segments, not 4, so it can't be mistaken for a
-  `router` entity keyed by a fake `health` id.
-- **Driver info:** `renewvan/router/info` — one retained JSON message
+  plus driver liveness on `renewvan/driver/router/health` (`online`/`offline` via MQTT
+  LWT). Every topic names its kind (hub ADR 0039): the Driver's own topics sit
+  under `renewvan/driver/router/`, the router instance under `renewvan/entity/router/`.
+- **Driver info:** `renewvan/driver/router/info` — one retained JSON message
   describing this Driver (see [Driver info](#driver-info)). Published on **every
   connect, before `online`**, so a consumer that sees `online`
   always finds info already retained. It is **never cleared**: it stays
   retained when the Driver goes offline or its last will fires, which is what
-  lets a consumer show "offline, last seen vX". `renewvan/router/health` is
+  lets a consumer show "offline, last seen vX". `renewvan/driver/router/health` is
   unchanged: a bare `online`/`offline`.
-- **Instance driver:** `renewvan/router/<id>/driver` — retained JSON string
+- **Instance driver:** `renewvan/entity/router/<id>/driver` — retained JSON string
   `"router"` (this Driver's key), naming the Driver that owns the router
   instance. The push feed only carries live readings, so it is (re)published on
   every connect, between `info` and `online`, for the configured `ROUTER_ID`.
+
+## Router setup
+
+In RutOS, **Services → Data to Server**, the collection's MQTT server (the hub
+broker) must publish to this topic, with `<id>` the `ROUTER_ID` (default `main`):
+
+```
+renewvan/driver/router/raw/main
+```
+
+The topic before hub ADR 0039 (contract 2) was `renewvan/router/main/raw`; a
+router still set to it feeds nothing, so reconfigure it at the cutover.
 
 ## Mapping
 
@@ -62,7 +74,7 @@ service block):
 | `MQTT_PORT` | `1883` | |
 | `MQTT_USERNAME` | _(none)_ | |
 | `MQTT_PASSWORD` | _(none)_ | |
-| `ROUTER_ID` | `main` | `renewvan/router/<id>/…` segment; one router per hub |
+| `ROUTER_ID` | `main` | `renewvan/entity/router/<id>/…` and `renewvan/driver/router/raw/<id>` segment; one router per hub |
 
 ## Running
 
