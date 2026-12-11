@@ -8,10 +8,9 @@ from driver_router.driver_info import build_info, read_board_serial
 MANIFEST = {
     "driver": "router",
     "product": "Test product",
-    "source": "Test source",
     "publishes": ["router"],
     "manufacturer": "Acme",
-    "homepage": "https://example.com/driver",
+    "source": "https://example.com/driver",
 }
 
 
